@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Convite - Bela e a Fera (teste)</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#f6e4cc}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none;
+  background:#f8e5cc url(relevo.webp) 0 0 / min(70vw,520px) auto repeat;overflow:hidden}
+#cena{position:relative;--w:min(100vw,calc(100dvh*9/16));width:var(--w);height:calc(var(--w)*16/9);flex:none}
+#cena img,#cena video,#cena canvas{position:absolute;display:block;-webkit-user-drag:none;pointer-events:none}
+#fundo{left:0;top:0;width:100%;height:100%}
+#video{left:0;top:0;width:100%;height:100%;object-fit:fill;opacity:0}
+#vc{left:0;top:0;width:100%;height:100%;display:none}
+#vc.sombra{filter:drop-shadow(0 5px 12px rgba(80,35,20,.38))}
+#cupula{left:11.1583%;top:66.6268%;width:29.7556%;height:25.1196%;will-change:transform,opacity}
+#pega{position:absolute;left:10.3082%;top:66.2679%;width:31.4559%;height:25.7177%;touch-action:none;cursor:grab;z-index:5}
+.bt{position:absolute;top:74.0%;width:23%;height:12.2%;border-radius:50%;background:transparent;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;pointer-events:none;z-index:6}
+#cena.fim .bt{pointer-events:auto}
+#de-novo{position:fixed;right:14px;top:max(14px,env(safe-area-inset-top));z-index:40;font:italic 14px Georgia,serif;color:#8e1f2f;background:rgba(255,246,233,.92);border:1px solid #c09a50;border-radius:99px;padding:6px 14px;display:none}
+#m-manual{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:#f8e5cc url(relevo.webp) 0 0 / min(70vw,520px) auto repeat;overflow:auto}
+#m-manual.ativo{display:flex}
+#manual-pag{width:min(100vw,calc(100dvh*9/16));flex:none}
+#manual-pag img{display:block;width:100%;height:auto}
+#manual-volta{position:fixed;right:14px;top:max(14px,env(safe-area-inset-top));z-index:51;font:italic 17px Georgia,serif;color:#fff6e9;background:#8e1f2f;border:1px solid #d9b35f;border-radius:99px;padding:8px 18px;box-shadow:0 3px 8px rgba(30,10,10,.35)}
+.modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(40,8,12,.55);padding:20px;box-sizing:border-box}
+.modal.ativo{display:flex}
+.cartao{position:relative;width:min(88vw,380px);box-sizing:border-box;padding:28px 22px 24px;text-align:center;color:#7d1a27;font-family:Georgia,'Times New Roman',serif;
+  background:linear-gradient(#fbefdc,#f5e1c4);border:2px solid #c9a24f;border-radius:18px;box-shadow:0 0 0 5px #fbefdc,0 0 0 6px #c9a24f,0 14px 36px rgba(0,0,0,.45)}
+.cartao h2{margin:0 0 10px;font:italic 400 28px Georgia,serif;color:#8e1f2f}
+.cartao p{margin:6px 0;font-size:16px;line-height:1.4}
+.cartao input[type=text]{width:100%;box-sizing:border-box;font:italic 16px Georgia,serif;padding:10px 12px;margin:8px 0;border:1px solid #c9a24f;border-radius:10px;background:#fffaf0;color:#7d1a27;outline:0}
+.op{display:flex;align-items:center;gap:10px;justify-content:center;margin:8px 0;font-size:17px;cursor:pointer}
+.op input{accent-color:#8e1f2f;width:18px;height:18px}
+.cartao button.p{margin-top:12px;font:italic 18px Georgia,serif;color:#fff6e9;background:#8e1f2f;border:1px solid #d9b35f;border-radius:99px;padding:10px 26px}
+.x{position:absolute;right:10px;top:6px;border:0;background:none;font-size:26px;color:#8e1f2f}
+#aviso{min-height:20px;font-size:14px;color:#a3202f}
+
+</style></head><body>
+<div id="stage">
+  <div id="cena">
+    <img id="fundo" alt="" src="capa.webp">
+    <video id="video" src="abertura2.mp4" muted playsinline webkit-playsinline preload="auto"></video>
+    <canvas id="vc" width="1056" height="1920"></canvas>
+    <img id="cupula" alt="" src="cupula.png">
+    <div id="pega"></div>
+    <button class="bt" data-m="rsvp" style="left:16.18%" aria-label="Confirmar Presença"></button>
+    <button class="bt" data-m="local" style="left:38.59%" aria-label="Local da Festa"></button>
+    <button class="bt" data-m="manual" style="left:60.9%" aria-label="Manual da Festa"></button>
+  </div>
+</div>
+<audio id="musica" src="musica.mp3" loop preload="auto"></audio>
+<button id="de-novo">Ver de novo</button>
+
+<div class="modal" id="m-rsvp"><form class="cartao" id="ficha" autocomplete="off"><button type="button" class="x" data-fecha>&times;</button>
+  <h2>Confirmar Presença</h2>
+  <input type="text" id="nome" placeholder="Digite seu nome aqui" maxlength="60">
+  <label class="op"><input type="radio" name="r" value="sim"> Sim, estarei lá</label>
+  <label class="op"><input type="radio" name="r" value="nao"> Não poderei ir</label>
+  <div id="aviso"></div><button class="p" type="submit">Enviar Confirmação</button></form></div>
+<div class="modal" id="m-local"><div class="cartao"><button type="button" class="x" data-fecha>&times;</button><p>Local da Festa</p><h2>Buffet Encanto</h2></div></div>
+<div id="m-manual"><div id="manual-pag"><img alt="Manual da Festa" src="manual.webp"></div><button type="button" id="manual-volta">Voltar</button></div>
+
+<script>
+const WHATSAPP = '';   /* número que recebe as confirmações, com 55 e DDD (só números) */
+const $ = s => document.querySelector(s), lim = v => Math.max(0, Math.min(1, v));
+const cena=$('#cena'), cup=$('#cupula'), pega=$('#pega'), vid=$('#video'), vc=$('#vc'), musica=$('#musica');
+let y=0, arr=false, y0=0, aberto=false, raf=null, fase='capa', gl=null, desenhando=false;
+const alturaCena = () => cena.getBoundingClientRect().height;
+
+/* ---------- o vídeo tem fundo verde na parte final: troca pelo papel em relevo ---------- */
+function iniciaGL(){
+  try{
+    gl = vc.getContext('webgl',{premultipliedAlpha:true,alpha:true});
+    if(!gl) return false;
+    const vs='attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+    const fs='precision mediump float;varying vec2 u;uniform sampler2D t;void main(){vec4 c=texture2D(t,u);float g=c.g-max(c.r,c.b);float a=1.-smoothstep(.10,.42,g);float e=step(u.y,.02)+step(.98,u.y);a*=1.-e*(1.-smoothstep(.04,.14,max(c.r,max(c.g,c.b))));a=mix(a,a*step(.97,a),e);c.g=min(c.g,max(c.r,c.b)+.02);gl_FragColor=vec4(c.rgb*a,a);}';
+    const sh=(tp,src)=>{const s=gl.createShader(tp);gl.shaderSource(s,src);gl.compileShader(s);return s;};
+    const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+    const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    const l=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+    const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.viewport(0,0,vc.width,vc.height);
+    return true;
+  }catch(e){ gl=null; return false; }
+}
+function desenha(){
+  if(!gl) return;
+  gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+  try{ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,vid); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
+  catch(e){ vc.style.display='none'; vid.style.opacity=1; gl=null; }
+}
+function ciclo(){
+  desenha();
+  if(!vid.paused && !vid.ended) requestAnimationFrame(ciclo); else desenhando=false;
+}
+
+/* ---------- cúpula: só se mexe quando a pessoa arrasta ---------- */
+function pinta(dy, fade){
+  const k = lim(-dy/(alturaCena()*.35));
+  cup.style.transform = `translateY(${dy}px) rotate(${k*-2}deg)`;
+  cup.style.opacity = fade===undefined ? 1 : fade;
+}
+function anima(de, para, ms, fim, fadeFim){
+  const ini = performance.now();
+  (function f(n){
+    const p = Math.min(1,(n-ini)/ms), e = 1-Math.pow(1-p,3);
+    y = de+(para-de)*e; pinta(y, fade(p,fadeFim));
+    if (p<1) raf = requestAnimationFrame(f); else fim && fim();
+  })(ini);
+  function fade(p,ff){ return ff===undefined ? 1 : 1-(1-ff)*p; }
+}
+function abre(){
+  aberto = true;
+  /* a música começa agora (dentro do toque) e não para mais enquanto o convite estiver aberto */
+  tocaMusica(true);
+  tocaVideo();
+  anima(y, -alturaCena()*0.75, 1100, ()=>{ cup.style.visibility='hidden'; }, 0);
+}
+function tocaMusica(zera){
+  musica.muted=false; musica.volume=1; if (zera) { try{ musica.currentTime=0; }catch(e){} }
+  const pm = musica.play();
+  /* se o celular bloquear, tenta de novo no próximo toque em qualquer lugar */
+  if (pm && pm.catch) pm.catch(()=>{ const r=()=>{ if(musica.paused) musica.play().catch(()=>{}); }; document.addEventListener('pointerdown',r,{once:true}); document.addEventListener('touchend',r,{once:true}); });
+}
+/* destrava o áudio já no primeiro toque na tela (exigência do iPhone) */
+document.addEventListener('pointerdown', function d(){ document.removeEventListener('pointerdown',d);
+  const p = musica.play(); if (p && p.then) p.then(()=>{ if(!aberto){ musica.pause(); musica.currentTime=0; } }).catch(()=>{}); }, {once:true});
+const volta = () => anima(y, 0, 380);
+pega.addEventListener('pointerdown', e=>{
+  if (aberto) return;
+  arr=true; y0=e.clientY-y; pega.setPointerCapture(e.pointerId); cancelAnimationFrame(raf);
+});
+pega.addEventListener('pointermove', e=>{ if(!arr) return; y=Math.min(0,e.clientY-y0); pinta(y); });
+const solta = () => { if(!arr) return; arr=false; (-y > alturaCena()*0.06) ? abre() : volta(); };
+pega.addEventListener('pointerup', solta); pega.addEventListener('pointercancel', solta);
+
+/* ---------- vídeo ---------- */
+function tocaVideo(){
+  fase='video'; vid.currentTime=0;
+  if (gl || iniciaGL()){ vc.style.display='block'; } else { vid.style.opacity=1; }
+  const p = vid.play(); if (p && p.catch) p.catch(()=>{});
+  if (!desenhando){ desenhando=true; requestAnimationFrame(ciclo); }
+  const cobreCapa = () => { $('#fundo').style.visibility='hidden'; };
+  if (vid.requestVideoFrameCallback) vid.requestVideoFrameCallback(cobreCapa); else setTimeout(cobreCapa,120);
+}
+function fim(){
+  if (fase!=='video') return; fase='pagina';
+  cena.classList.add('fim'); $('#de-novo').style.display='block'; desenha(); vc.classList.add('sombra');
+}
+vid.addEventListener('ended', fim);
+vid.addEventListener('timeupdate', ()=>{ if (fase==='video' && vid.duration && vid.currentTime > vid.duration-0.05) { vid.pause(); fim(); } });
+
+/* ---------- botões da página ---------- */
+const abreModal = id => $('#m-'+id).classList.add('ativo');
+document.querySelectorAll('.bt').forEach(b=>b.addEventListener('click',()=>abreModal(b.dataset.m)));
+$('#manual-volta').addEventListener('click',()=>$('#m-manual').classList.remove('ativo'));
+document.querySelectorAll('[data-fecha]').forEach(b=>b.addEventListener('click',()=>b.closest('.modal').classList.remove('ativo')));
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('ativo'); }));
+$('#ficha').addEventListener('submit', e=>{
+  e.preventDefault();
+  const nome=$('#nome').value.trim(), r=document.querySelector('input[name=r]:checked');
+  if (!nome){ $('#aviso').textContent='Digite seu nome'; return; }
+  if (!r){ $('#aviso').textContent='Marque uma das opções'; return; }
+  const texto = r.value==='sim' ? `Olá! Aqui é ${nome}. Sim, confirmo minha presença na festa da Samantha!` : `Olá! Aqui é ${nome}. Não poderei comparecer à festa da Samantha.`;
+  location.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`;
+});
+$('#nome').addEventListener('input',()=>$('#aviso').textContent='');
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySelectorAll('.modal,#m-manual').forEach(m=>m.classList.remove('ativo')); });
+
+/* ---------- ver de novo (só para teste) ---------- */
+$('#de-novo').onclick = ()=>{
+  cancelAnimationFrame(raf); fase='capa'; aberto=false; y=0;
+  cup.style.visibility='visible'; pinta(0); vid.pause(); vid.currentTime=0; vid.style.opacity=0;
+  musica.pause(); musica.currentTime=0;
+  vc.style.display='none'; vc.classList.remove('sombra'); cena.classList.remove('fim'); $('#fundo').style.visibility='';
+  $('#de-novo').style.display='none';
+};
+</script></body></html>
